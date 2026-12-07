@@ -1,0 +1,29 @@
+﻿{% extends "base.html" %}
+{% block title %}Sign In | REN-04{% endblock %}
+{% block content %}
+<div class="auth-stage">
+  <div class="rotor-ring"></div>
+  <div class="rotor-ring secondary"></div>
+  <div class="auth-card">
+    <span class="badge">Protected Telemetry Access</span>
+    <h2>Sign In</h2>
+    <form method="POST" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="form-group">
+        {{ form.email.label }}
+        {{ form.email(class="form-control", placeholder="name@tup.edu.ph") }}
+        {% for err in form.email.errors %}<div class="field-err">{{ err }}</div>{% endfor %}
+      </div>
+      <div class="form-group">
+        {{ form.password.label }}
+        {{ form.password(class="form-control") }}
+        {% for err in form.password.errors %}<div class="field-err">{{ err }}</div>{% endfor %}
+      </div>
+      {{ form.submit(class="btn", style="width:100%;") }}
+    </form>
+    <p style="margin-top:1rem; font-size:0.9rem; color:var(--muted);">
+      Need an evaluator or researcher account? <a href="{{ url_for('register') }}" style="color:var(--accent);">Create one</a>.
+    </p>
+  </div>
+</div>
+{% endblock %}

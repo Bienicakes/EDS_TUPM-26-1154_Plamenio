@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Animation 2: Diurnal 24-Hour Thermal Regulation Profile</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 14px; background: #0f172a; color: #f8fafc; }
+  .controls { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  button { background: #059669; color: #fff; border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+  button:hover { background: #047857; }
+  input[type=range] { flex: 1; min-width: 160px; }
+  .badge { background: #1e293b; padding: 4px 10px; border-radius: 6px; font-size: 13px; border: 1px solid #334155; }
+  canvas { width: 100%; height: 320px; background: #1e293b; border-radius: 8px; display: block; }
+</style>
+</head>
+<body>
+<div class="controls">
+  <button id="playBtn">Pause</button>
+  <button id="resetBtn">Reset</button>
+  <input id="scrubber" type="range" min="0" max="23" value="0">
+  <span class="badge" id="frameLabel">Hour: 00:00</span>
+</div>
+<canvas id="chart" width="820" height="320"></canvas>
+<script>
+const data = [{"hour": 0, "nacelle_mean": 28.6, "ambient_mean": 18.22, "delta_t_mean": 10.38, "vcs_mean": 36.16}, {"hour": 1, "nacelle_mean": 28.42, "ambient_mean": 18.02, "delta_t_mean": 10.41, "vcs_mean": 35.78}, {"hour": 2, "nacelle_mean": 28.18, "ambient_mean": 17.84, "delta_t_mean": 10.34, "vcs_mean": 35.67}, {"hour": 3, "nacelle_mean": 28.0, "ambient_mean": 17.62, "delta_t_mean": 10.38, "vcs_mean": 35.62}, {"hour": 4, "nacelle_mean": 27.77, "ambient_mean": 17.42, "delta_t_mean": 10.35, "vcs_mean": 35.45}, {"hour": 5, "nacelle_mean": 27.63, "ambient_mean": 17.25, "delta_t_mean": 10.37, "vcs_mean": 35.38}, {"hour": 6, "nacelle_mean": 27.49, "ambient_mean": 17.09, "delta_t_mean": 10.4, "vcs_mean": 35.15}, {"hour": 7, "nacelle_mean": 27.37, "ambient_mean": 16.96, "delta_t_mean": 10.42, "vcs_mean": 34.96}, {"hour": 8, "nacelle_mean": 27.37, "ambient_mean": 17.03, "delta_t_mean": 10.34, "vcs_mean": 34.79}, {"hour": 9, "nacelle_mean": 27.69, "ambient_mean": 17.59, "delta_t_mean": 10.11, "vcs_mean": 35.05}, {"hour": 10, "nacelle_mean": 28.38, "ambient_mean": 18.52, "delta_t_mean": 9.86, "vcs_mean": 35.39}, {"hour": 11, "nacelle_mean": 29.21, "ambient_mean": 19.68, "delta_t_mean": 9.53, "vcs_mean": 36.29}, {"hour": 12, "nacelle_mean": 30.11, "ambient_mean": 20.65, "delta_t_mean": 9.46, "vcs_mean": 37.26}, {"hour": 13, "nacelle_mean": 30.84, "ambient_mean": 21.28, "delta_t_mean": 9.56, "vcs_mean": 38.0}, {"hour": 14, "nacelle_mean": 31.32, "ambient_mean": 21.66, "delta_t_mean": 9.66, "vcs_mean": 38.62}, {"hour": 15, "nacelle_mean": 31.71, "ambient_mean": 21.85, "delta_t_mean": 9.86, "vcs_mean": 38.84}, {"hour": 16, "nacelle_mean": 31.87, "ambient_mean": 21.81, "delta_t_mean": 10.06, "vcs_mean": 39.11}, {"hour": 17, "nacelle_mean": 31.91, "ambient_mean": 21.6, "delta_t_mean": 10.3, "vcs_mean": 39.02}, {"hour": 18, "nacelle_mean": 31.62, "ambient_mean": 21.09, "delta_t_mean": 10.53, "vcs_mean": 38.84}, {"hour": 19, "nacelle_mean": 31.14, "ambient_mean": 20.4, "delta_t_mean": 10.75, "vcs_mean": 38.54}, {"hour": 20, "nacelle_mean": 30.47, "ambient_mean": 19.67, "delta_t_mean": 10.8, "vcs_mean": 37.94}, {"hour": 21, "nacelle_mean": 29.73, "ambient_mean": 19.05, "delta_t_mean": 10.68, "vcs_mean": 37.18}, {"hour": 22, "nacelle_mean": 29.15, "ambient_mean": 18.6, "delta_t_mean": 10.55, "vcs_mean": 36.74}, {"hour": 23, "nacelle_mean": 28.81, "ambient_mean": 18.39, "delta_t_mean": 10.42, "vcs_mean": 36.41}];
+const canvas = document.getElementById('chart');
+const ctx = canvas.getContext('2d');
+const playBtn = document.getElementById('playBtn');
+const resetBtn = document.getElementById('resetBtn');
+const scrubber = document.getElementById('scrubber');
+const frameLabel = document.getElementById('frameLabel');
+let idx = 0, playing = true;
+function draw(upto) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const padL = 58, padR = 24, padT = 36, padB = 46;
+  const w = canvas.width - padL - padR, h = canvas.height - padT - padB;
+  const yMin = 0, yMax = 45;
+  ctx.strokeStyle = '#334155'; ctx.fillStyle = '#94a3b8'; ctx.font = '12px sans-serif';
+  for (let t = 5; t <= 40; t += 5) {
+    const y = padT + h - ((t - yMin) / (yMax - yMin)) * h;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + w, y); ctx.stroke();
+    ctx.fillText(t + ' °C', 10, y + 4);
+  }
+  const stepX = w / Math.max(1, data.length - 1);
+  data.forEach((d, i) => {
+    const x = padL + i * stepX;
+    if (i % 3 === 0 || i === upto) {
+      const hh = String(d.hour).padStart(2, '0') + ':00';
+      ctx.fillStyle = i === upto ? '#f8fafc' : '#94a3b8';
+      ctx.fillText(hh, x - 16, padT + h + 22);
+    }
+  });
+  function drawLine(key, color, width) {
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
+    for (let i = 0; i <= upto; i++) {
+      const x = padL + i * stepX, y = padT + h - ((data[i][key] - yMin) / (yMax - yMin)) * h;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    for (let i = 0; i <= upto; i++) {
+      const x = padL + i * stepX, y = padT + h - ((data[i][key] - yMin) / (yMax - yMin)) * h;
+      ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, i === upto ? 5.5 : 2.8, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  drawLine('vcs_mean', '#38bdf8', 2.2);
+  drawLine('nacelle_mean', '#f59e0b', 2.8);
+  drawLine('ambient_mean', '#22c55e', 2.2);
+  drawLine('delta_t_mean', '#e879f9', 2.4);
+  const cur = data[upto];
+  const hh = String(cur.hour).padStart(2, '0') + ':00';
+  ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 13px sans-serif';
+  ctx.fillText(`Hour: ${hh} | Nacelle: ${cur.nacelle_mean}°C | Ambient: ${cur.ambient_mean}°C | ΔT: ${cur.delta_t_mean}°C | VCS: ${cur.vcs_mean}°C`, padL, 20);
+  frameLabel.textContent = `Hour: ${hh} (${upto + 1}/24)`;
+  scrubber.value = upto;
+}
+setInterval(() => { if (!playing) return; idx = (idx + 1) % data.length; draw(idx); }, 700);
+playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? 'Pause' : 'Play'; };
+resetBtn.onclick = () => { idx = 0; draw(idx); };
+scrubber.oninput = (e) => { playing = false; playBtn.textContent = 'Play'; idx = parseInt(e.target.value, 10); draw(idx); };
+draw(0);
+</script>
+</body>
+</html>

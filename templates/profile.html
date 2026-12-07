@@ -1,0 +1,28 @@
+﻿{% extends 'base.html' %}
+{% block title %}User Profile - Flask Portal{% endblock %}
+{% block content %}
+<h2>Profile Management</h2>
+{% if current_user.image_filename %}
+    <div style="margin-bottom: 14px;">
+        <img src="{{ url_for('static', filename='uploads/' + current_user.image_filename) }}" alt="Profile Avatar" style="width: 110px; height: 110px; object-fit: cover; border-radius: 50%; border: 2px solid #800000;">
+    </div>
+{% endif %}
+<p><strong>Display Name:</strong> {{ current_user.display_name or current_user.email }}</p>
+<p><strong>Role:</strong> {{ current_user.role|upper }}</p>
+
+<form method="POST" enctype="multipart/form-data">
+    {{ form.hidden_tag() }}
+    <div>
+        {{ form.display_name.label }}
+        {{ form.display_name(class_="input-field") }}
+    </div>
+    <div>
+        {{ form.avatar.label }}
+        {{ form.avatar() }}
+        {% for err in form.avatar.errors %}<span class="flash-error">{{ err }}</span>{% endfor %}
+    </div>
+    <div>
+        {{ form.submit(class_="btn btn-primary") }}
+    </div>
+</form>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Methodology | REN-04{% endblock %}
+{% block content %}
+<div class="card">
+  <span class="badge">System Architecture &amp; Data Processing Methodology</span>
+  <h2>8-Stage Reproducible Telemetry Pipeline</h2>
+  <p>
+    Extending the Activity 10 Flask authentication foundation, all analytical computations are isolated inside <code>analysis/pipeline.py</code> using NumPy array routines (<code>ddof=1</code> for sample variance and standard deviation) and Pandas preprocessing.
+  </p>
+  <ol>
+    <li><strong>Load:</strong> Reads semicolon-delimited <code>data/0.csv</code> (54,986 raw rows) and validates all 13 required SCADA sensor columns.</li>
+    <li><strong>Standardize:</strong> Parses ISO timestamps and coerces sensor readings to numeric floats while auditing conversion failures.</li>
+    <li><strong>Filter:</strong> Isolates <code>asset_id == 0</code>, normal operational state (<code>status_type_id == 0</code>), and the 1-year <code>train</code> split (47,252 observations).</li>
+    <li><strong>Clean &amp; Derive:</strong> Drops missing/duplicate timestamps, verifies physical temperature bounds, computes <code>ΔT = sensor_43_avg − sensor_0_avg</code>, and assigns operating load regimes.</li>
+    <li><strong>Analyze:</strong> Computes sample descriptive statistics, skewness, 1.5×IQR outlier counts, Pearson/Spearman correlations, and Mann-Whitney <em>U</em> group comparisons.</li>
+    <li><strong>Visualize:</strong> Generates three 160-DPI Matplotlib PNG figures and two self-contained HTML5 Canvas animations.</li>
+    <li><strong>Present:</strong> Serves outputs exclusively through authenticated Flask routes (<code>@login_required</code>).</li>
+    <li><strong>Export:</strong> Saves <code>data/cleaned_ren04_subset.csv</code>, <code>outputs/tables/ren04_results.json</code>, <code>outputs/static/*.png</code>, and <code>outputs/animations/*.html</code>.</li>
+  </ol>
+  <p style="color: var(--muted); font-size: 0.9rem;">
+    <strong>Limitations:</strong> Grid active power (<code>power_30_avg</code>) is provided in normalized per-unit scale rather than raw kilowatts, and nacelle thermal inertia introduces short time lags between wind gusts and steady-state housing temperature.
+  </p>
+</div>
+{% endblock %}

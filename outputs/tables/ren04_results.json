@@ -1,0 +1,430 @@
+{
+  "topic_id": "REN-04",
+  "project_title": "Nacelle Thermal Regulation Analysis in Utility-Scale Wind Turbine SCADA Telemetry",
+  "student_name": "Bien Charles Plamenio",
+  "student_id": "TUPM-26-1154",
+  "section": "BSECE-1C",
+  "dataset_source": "Wind Farm A SCADA Telemetry (CARE to Compare Dataset, Asset ID 0, 10-minute intervals)",
+  "processing_time_sec": 1.715,
+  "standardization_audit": {
+    "raw_rows": 54986,
+    "timestamp_conversion_failures": 0,
+    "numeric_conversion_failures": {
+      "asset_id": 0,
+      "status_type_id": 0,
+      "sensor_0_avg": 0,
+      "wind_speed_3_avg": 0,
+      "sensor_7_avg": 0,
+      "sensor_10_avg": 0,
+      "sensor_12_avg": 0,
+      "sensor_15_avg": 0,
+      "power_30_avg": 0,
+      "sensor_43_avg": 0,
+      "sensor_52_avg": 0
+    }
+  },
+  "filter_audit": {
+    "filter_description": "Wind Farm A Turbine Asset 0 (asset_id == 0), Normal Operational Telemetry (status_type_id == 0), verified 1-year training window (train_test == 'train', 2022-08-04 to 2023-08-04).",
+    "rows_before_filter": 54986,
+    "after_asset_filter": 54986,
+    "after_normal_status_filter": 47540,
+    "after_train_split_filter": 47252,
+    "excluded_by_filter": 7734
+  },
+  "cleaning_audit": {
+    "rows_entering_cleaning": 47252,
+    "missing_rows_dropped": 0,
+    "duplicate_timestamps_removed": 0,
+    "invalid_physical_readings_removed": 0,
+    "final_cleaned_rows": 47252,
+    "time_start": "2022-08-04 06:10:00",
+    "time_end": "2023-08-04 06:00:00"
+  },
+  "analytics": {
+    "variance_convention": "Sample variance and sample standard deviation computed with NumPy ddof=1.",
+    "skewness_convention": "Adjusted Fisher-Pearson sample skewness (scipy.stats.skew, bias=False).",
+    "outlier_rule": "Tukey 1.5 \u00d7 IQR rule (values < Q1 - 1.5*IQR or > Q3 + 1.5*IQR flagged; retained as valid physical operating extremes).",
+    "descriptive": {
+      "sensor_43_avg": {
+        "label": "Nacelle Temperature",
+        "count": 47252,
+        "unit": "\u00b0C",
+        "mean": 29.358,
+        "median": 29.0,
+        "std_sample": 5.3926,
+        "var_sample": 29.0805,
+        "min": 15.0,
+        "q25": 25.0,
+        "q75": 33.0,
+        "iqr": 8.0,
+        "max": 48.0,
+        "skewness": 0.4385,
+        "iqr_lower_fence": 13.0,
+        "iqr_upper_fence": 45.0,
+        "iqr_outlier_count": 58,
+        "iqr_outlier_pct": 0.12
+      },
+      "sensor_0_avg": {
+        "label": "Ambient Temperature",
+        "count": 47252,
+        "unit": "\u00b0C",
+        "mean": 19.1267,
+        "median": 18.0,
+        "std_sample": 5.397,
+        "var_sample": 29.1281,
+        "min": 4.0,
+        "q25": 15.0,
+        "q75": 23.0,
+        "iqr": 8.0,
+        "max": 41.0,
+        "skewness": 0.5442,
+        "iqr_lower_fence": 3.0,
+        "iqr_upper_fence": 35.0,
+        "iqr_outlier_count": 227,
+        "iqr_outlier_pct": 0.48
+      },
+      "delta_t": {
+        "label": "Nacelle Thermal Rise (\u0394T = T_nacelle - T_ambient)",
+        "count": 47252,
+        "unit": "\u00b0C",
+        "mean": 10.2313,
+        "median": 10.0,
+        "std_sample": 2.9566,
+        "var_sample": 8.7413,
+        "min": 3.0,
+        "q25": 8.0,
+        "q75": 12.0,
+        "iqr": 4.0,
+        "max": 21.0,
+        "skewness": 0.9326,
+        "iqr_lower_fence": 2.0,
+        "iqr_upper_fence": 18.0,
+        "iqr_outlier_count": 583,
+        "iqr_outlier_pct": 1.23
+      },
+      "power_30_avg": {
+        "label": "Normalized Grid Active Power",
+        "count": 47252,
+        "unit": "p.u.",
+        "mean": 0.2797,
+        "median": 0.1123,
+        "std_sample": 0.3425,
+        "var_sample": 0.1173,
+        "min": -0.0147,
+        "q25": -0.0017,
+        "q75": 0.4927,
+        "iqr": 0.4944,
+        "max": 0.9757,
+        "skewness": 0.9973,
+        "iqr_lower_fence": -0.7433,
+        "iqr_upper_fence": 1.2343,
+        "iqr_outlier_count": 0,
+        "iqr_outlier_pct": 0.0
+      },
+      "sensor_10_avg": {
+        "label": "VCS Cooling Water Temperature",
+        "count": 47252,
+        "unit": "\u00b0C",
+        "mean": 36.7527,
+        "median": 38.0,
+        "std_sample": 4.9496,
+        "var_sample": 24.4982,
+        "min": 23.0,
+        "q25": 33.0,
+        "q75": 39.0,
+        "iqr": 6.0,
+        "max": 53.0,
+        "skewness": -0.4306,
+        "iqr_lower_fence": 24.0,
+        "iqr_upper_fence": 48.0,
+        "iqr_outlier_count": 272,
+        "iqr_outlier_pct": 0.58
+      },
+      "sensor_15_avg": {
+        "label": "Generator Stator Winding Temp (Phase 1)",
+        "count": 47252,
+        "unit": "\u00b0C",
+        "mean": 67.9086,
+        "median": 63.0,
+        "std_sample": 29.9093,
+        "var_sample": 894.5637,
+        "min": 21.0,
+        "q25": 45.0,
+        "q75": 83.0,
+        "iqr": 38.0,
+        "max": 144.0,
+        "skewness": 0.7226,
+        "iqr_lower_fence": -12.0,
+        "iqr_upper_fence": 140.0,
+        "iqr_outlier_count": 178,
+        "iqr_outlier_pct": 0.38
+      }
+    },
+    "correlations": [
+      {
+        "pair": "Ambient Temp (\u00b0C) vs. Nacelle Temp (\u00b0C)",
+        "x_var": "sensor_0_avg",
+        "y_var": "sensor_43_avg",
+        "pearson_r": 0.8498,
+        "pearson_p": "0.000e+00",
+        "spearman_rho": 0.8606,
+        "spearman_p": "0.000e+00"
+      },
+      {
+        "pair": "Normalized Grid Power (p.u.) vs. Thermal Rise \u0394T (\u00b0C)",
+        "x_var": "power_30_avg",
+        "y_var": "delta_t",
+        "pearson_r": 0.6935,
+        "pearson_p": "0.000e+00",
+        "spearman_rho": 0.5727,
+        "spearman_p": "0.000e+00"
+      },
+      {
+        "pair": "VCS Cooling Water Temp (\u00b0C) vs. Nacelle Temp (\u00b0C)",
+        "x_var": "sensor_10_avg",
+        "y_var": "sensor_43_avg",
+        "pearson_r": 0.7655,
+        "pearson_p": "0.000e+00",
+        "spearman_rho": 0.7528,
+        "spearman_p": "0.000e+00"
+      },
+      {
+        "pair": "Generator Stator Winding Temp (\u00b0C) vs. Thermal Rise \u0394T (\u00b0C)",
+        "x_var": "sensor_15_avg",
+        "y_var": "delta_t",
+        "pearson_r": 0.6989,
+        "pearson_p": "0.000e+00",
+        "spearman_rho": 0.5714,
+        "spearman_p": "0.000e+00"
+      }
+    ],
+    "group_comparisons": {
+      "sensor_43_avg": {
+        "label": "Nacelle Temperature",
+        "unit": "\u00b0C",
+        "high_load": {
+          "n": 11684,
+          "mean": 33.11,
+          "median": 33.0,
+          "std": 5.01,
+          "iqr": 8.0
+        },
+        "low_load": {
+          "n": 35568,
+          "mean": 28.13,
+          "median": 28.0,
+          "std": 4.92,
+          "iqr": 7.0
+        },
+        "mann_whitney_u": 316792568.5,
+        "p_value": "0.000e+00"
+      },
+      "delta_t": {
+        "label": "Nacelle Thermal Rise (\u0394T = T_nacelle - T_ambient)",
+        "unit": "\u00b0C",
+        "high_load": {
+          "n": 11684,
+          "mean": 13.56,
+          "median": 13.0,
+          "std": 2.91,
+          "iqr": 4.0
+        },
+        "low_load": {
+          "n": 35568,
+          "mean": 9.14,
+          "median": 9.0,
+          "std": 2.0,
+          "iqr": 2.0
+        },
+        "mann_whitney_u": 371969496.0,
+        "p_value": "0.000e+00"
+      },
+      "sensor_10_avg": {
+        "label": "VCS Cooling Water Temperature",
+        "unit": "\u00b0C",
+        "high_load": {
+          "n": 11684,
+          "mean": 41.23,
+          "median": 42.0,
+          "std": 3.29,
+          "iqr": 5.0
+        },
+        "low_load": {
+          "n": 35568,
+          "mean": 35.28,
+          "median": 37.0,
+          "std": 4.5,
+          "iqr": 5.0
+        },
+        "mann_whitney_u": 362762256.0,
+        "p_value": "0.000e+00"
+      }
+    }
+  },
+  "static_charts": [
+    {
+      "filename": "fig1_thermal_rise_distribution.png",
+      "title": "Figure 1 \u2014 Nacelle Thermal Rise (\u0394T) Distribution by Load Regime",
+      "question": "How does internal nacelle heat buildup (\u0394T) shift between low/partial load and high-power generation?",
+      "interpretation": "High-load operation (\u22650.50 p.u.) shifts the median \u0394T upward by +4.0 \u00b0C (from 9.0 \u00b0C to 13.0 \u00b0C), confirming sustained electro-mechanical heat dissipation inside the nacelle housing."
+    },
+    {
+      "filename": "fig2_ambient_nacelle_scatter.png",
+      "title": "Figure 2 \u2014 Nacelle vs. Ambient Temperature Stratified by Grid Power",
+      "question": "To what extent is nacelle temperature governed by external weather versus internal power conversion losses?",
+      "interpretation": "Ambient temperature establishes a strong linear baseline (r = 0.85, p < 0.001), while higher grid active power (yellow/green points) consistently elevates nacelle temperature 10\u201318 \u00b0C above the 1:1 isothermal line."
+    },
+    {
+      "filename": "fig3_regime_boxplot.png",
+      "title": "Figure 3 \u2014 Nacelle Temperature Spread Across Four Power Regimes",
+      "question": "Does nacelle temperature variability expand or stabilize as the turbine approaches rated output?",
+      "interpretation": "Median nacelle temperature climbs steadily from 27.0 \u00b0C at idle to 34.0 \u00b0C at rated output (\u22650.80 p.u.), while active VCS cooling compresses the interquartile spread at full load."
+    }
+  ],
+  "animations": [
+    {
+      "filename": "anim1_monthly_thermal_cycle.html",
+      "title": "Animation 1 \u2014 Seasonal Nacelle, Ambient & VCS Cooling Progression (Monthly Frames)",
+      "frame_variable": "Calendar Month (YYYY-MM, 12 chronological frames from 2022-08 to 2023-07)",
+      "interpretation": "Demonstrates how seasonal ambient temperature swings (green) drive corresponding shifts in nacelle temperature (orange), while VCS cooling water (blue) maintains a regulated thermal buffer."
+    },
+    {
+      "filename": "anim2_diurnal_cooling_profile.html",
+      "title": "Animation 2 \u2014 Diurnal 24-Hour Thermal Regulation Cycle (Hourly Frames)",
+      "frame_variable": "Hour of Day (00:00 to 23:00 UTC, 24 hourly frames)",
+      "interpretation": "Shows afternoon solar/ambient warming peaking around 14:00\u201316:00 while internal thermal rise \u0394T (magenta) remains bounded (~9.5\u201311.0 \u00b0C) across the 24-hour cycle."
+    }
+  ],
+  "preview_columns": [
+    "time_stamp",
+    "wind_speed_3_avg",
+    "power_30_avg",
+    "sensor_0_avg",
+    "sensor_43_avg",
+    "delta_t",
+    "sensor_10_avg",
+    "load_group"
+  ],
+  "preview_rows": [
+    {
+      "time_stamp": "2022-08-04 06:10:00",
+      "wind_speed_3_avg": 1.7,
+      "power_30_avg": -0.004,
+      "sensor_0_avg": 22.0,
+      "sensor_43_avg": 30.0,
+      "delta_t": 8.0,
+      "sensor_10_avg": 33.0,
+      "load_group": "Low/Partial Load (< 0.50 p.u.)"
+    },
+    {
+      "time_stamp": "2022-08-04 06:20:00",
+      "wind_speed_3_avg": 1.7,
+      "power_30_avg": -0.004,
+      "sensor_0_avg": 22.0,
+      "sensor_43_avg": 30.0,
+      "delta_t": 8.0,
+      "sensor_10_avg": 33.0,
+      "load_group": "Low/Partial Load (< 0.50 p.u.)"
+    },
+    {
+      "time_stamp": "2022-08-04 06:30:00",
+      "wind_speed_3_avg": 0.9,
+      "power_30_avg": -0.004,
+      "sensor_0_avg": 22.0,
+      "sensor_43_avg": 30.0,
+      "delta_t": 8.0,
+      "sensor_10_avg": 33.0,
+      "load_group": "Low/Partial Load (< 0.50 p.u.)"
+    },
+    {
+      "time_stamp": "2022-08-04 06:40:00",
+      "wind_speed_3_avg": 1.5,
+      "power_30_avg": -0.004,
+      "sensor_0_avg": 22.0,
+      "sensor_43_avg": 29.0,
+      "delta_t": 7.0,
+      "sensor_10_avg": 33.0,
+      "load_group": "Low/Partial Load (< 0.50 p.u.)"
+    },
+    {
+      "time_stamp": "2022-08-04 06:50:00",
+      "wind_speed_3_avg": 1.0,
+      "power_30_avg": -0.004,
+      "sensor_0_avg": 22.0,
+      "sensor_43_avg": 29.0,
+      "delta_t": 7.0,
+      "sensor_10_avg": 33.0,
+      "load_group": "Low/Partial Load (< 0.50 p.u.)"
+    },
+    {
+      "time_stamp": "2022-08-04 07:00:00",
+      "wind_speed_3_avg": 1.1,
+      "power_30_avg": -0.004,
+      "sensor_0_avg": 22.0,
+      "sensor_43_avg": 29.0,
+      "delta_t": 7.0,
+      "sensor_10_avg": 33.0,
+      "load_group": "Low/Partial Load (< 0.50 p.u.)"
+    },
+    {
+      "time_stamp": "2022-08-04 07:10:00",
+      "wind_speed_3_avg": 0.7,
+      "power_30_avg": -0.004,
+      "sensor_0_avg": 22.0,
+      "sensor_43_avg": 29.0,
+      "delta_t": 7.0,
+      "sensor_10_avg": 33.0,
+      "load_group": "Low/Partial Load (< 0.50 p.u.)"
+    },
+    {
+      "time_stamp": "2022-08-04 07:20:00",
+      "wind_speed_3_avg": 1.5,
+      "power_30_avg": -0.004,
+      "sensor_0_avg": 22.0,
+      "sensor_43_avg": 29.0,
+      "delta_t": 7.0,
+      "sensor_10_avg": 33.0,
+      "load_group": "Low/Partial Load (< 0.50 p.u.)"
+    },
+    {
+      "time_stamp": "2022-08-04 07:30:00",
+      "wind_speed_3_avg": 1.7,
+      "power_30_avg": -0.004,
+      "sensor_0_avg": 22.0,
+      "sensor_43_avg": 29.0,
+      "delta_t": 7.0,
+      "sensor_10_avg": 33.0,
+      "load_group": "Low/Partial Load (< 0.50 p.u.)"
+    },
+    {
+      "time_stamp": "2022-08-04 07:40:00",
+      "wind_speed_3_avg": 1.8,
+      "power_30_avg": -0.004,
+      "sensor_0_avg": 22.0,
+      "sensor_43_avg": 29.0,
+      "delta_t": 7.0,
+      "sensor_10_avg": 33.0,
+      "load_group": "Low/Partial Load (< 0.50 p.u.)"
+    },
+    {
+      "time_stamp": "2022-08-04 07:50:00",
+      "wind_speed_3_avg": 1.6,
+      "power_30_avg": -0.004,
+      "sensor_0_avg": 22.0,
+      "sensor_43_avg": 29.0,
+      "delta_t": 7.0,
+      "sensor_10_avg": 33.0,
+      "load_group": "Low/Partial Load (< 0.50 p.u.)"
+    },
+    {
+      "time_stamp": "2022-08-04 08:00:00",
+      "wind_speed_3_avg": 1.7,
+      "power_30_avg": -0.004,
+      "sensor_0_avg": 21.0,
+      "sensor_43_avg": 29.0,
+      "delta_t": 8.0,
+      "sensor_10_avg": 33.0,
+      "load_group": "Low/Partial Load (< 0.50 p.u.)"
+    }
+  ]
+}

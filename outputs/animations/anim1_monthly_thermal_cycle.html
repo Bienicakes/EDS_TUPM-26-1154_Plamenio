@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Animation 1: Monthly Nacelle Thermal Cycle</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 14px; background: #0f172a; color: #f8fafc; }
+  .controls { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  button { background: #2563eb; color: #fff; border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+  button:hover { background: #1d4ed8; }
+  input[type=range] { flex: 1; min-width: 160px; }
+  .badge { background: #1e293b; padding: 4px 10px; border-radius: 6px; font-size: 13px; border: 1px solid #334155; }
+  canvas { width: 100%; height: 320px; background: #1e293b; border-radius: 8px; display: block; }
+</style>
+</head>
+<body>
+<div class="controls">
+  <button id="playBtn">Pause</button>
+  <button id="resetBtn">Reset</button>
+  <input id="scrubber" type="range" min="0" max="12" value="0">
+  <span class="badge" id="frameLabel">Frame: 1 / 13</span>
+</div>
+<canvas id="chart" width="820" height="320"></canvas>
+<script>
+const data = [{"year_month": "2022-08", "n": 1398, "nacelle_mean": 35.8, "ambient_mean": 26.75, "delta_t_mean": 9.06, "vcs_mean": 41.81}, {"year_month": "2022-09", "n": 4302, "nacelle_mean": 32.73, "ambient_mean": 24.63, "delta_t_mean": 8.1, "vcs_mean": 39.18}, {"year_month": "2022-10", "n": 4431, "nacelle_mean": 30.92, "ambient_mean": 21.35, "delta_t_mean": 9.56, "vcs_mean": 37.13}, {"year_month": "2022-11", "n": 4292, "nacelle_mean": 26.24, "ambient_mean": 16.28, "delta_t_mean": 9.96, "vcs_mean": 34.81}, {"year_month": "2022-12", "n": 4464, "nacelle_mean": 26.05, "ambient_mean": 15.34, "delta_t_mean": 10.71, "vcs_mean": 36.19}, {"year_month": "2023-01", "n": 4454, "nacelle_mean": 23.27, "ambient_mean": 12.91, "delta_t_mean": 10.36, "vcs_mean": 31.42}, {"year_month": "2023-02", "n": 4032, "nacelle_mean": 25.69, "ambient_mean": 14.79, "delta_t_mean": 10.9, "vcs_mean": 35.15}, {"year_month": "2023-03", "n": 4458, "nacelle_mean": 26.76, "ambient_mean": 15.95, "delta_t_mean": 10.81, "vcs_mean": 35.34}, {"year_month": "2023-04", "n": 4319, "nacelle_mean": 30.24, "ambient_mean": 17.92, "delta_t_mean": 12.32, "vcs_mean": 38.71}, {"year_month": "2023-05", "n": 4464, "nacelle_mean": 32.11, "ambient_mean": 20.73, "delta_t_mean": 11.38, "vcs_mean": 38.13}, {"year_month": "2023-06", "n": 1855, "nacelle_mean": 34.83, "ambient_mean": 24.95, "delta_t_mean": 9.89, "vcs_mean": 39.12}, {"year_month": "2023-07", "n": 4316, "nacelle_mean": 34.7, "ambient_mean": 25.71, "delta_t_mean": 8.99, "vcs_mean": 38.81}, {"year_month": "2023-08", "n": 467, "nacelle_mean": 33.44, "ambient_mean": 25.84, "delta_t_mean": 7.61, "vcs_mean": 37.21}];
+const canvas = document.getElementById('chart');
+const ctx = canvas.getContext('2d');
+const playBtn = document.getElementById('playBtn');
+const resetBtn = document.getElementById('resetBtn');
+const scrubber = document.getElementById('scrubber');
+const frameLabel = document.getElementById('frameLabel');
+let idx = 0, playing = true;
+function draw(upto) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const padL = 58, padR = 24, padT = 36, padB = 46;
+  const w = canvas.width - padL - padR, h = canvas.height - padT - padB;
+  const yMin = 5, yMax = 50;
+  ctx.strokeStyle = '#334155'; ctx.fillStyle = '#94a3b8'; ctx.font = '12px sans-serif';
+  for (let t = 10; t <= 45; t += 5) {
+    const y = padT + h - ((t - yMin) / (yMax - yMin)) * h;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + w, y); ctx.stroke();
+    ctx.fillText(t + ' °C', 10, y + 4);
+  }
+  const stepX = w / Math.max(1, data.length - 1);
+  data.forEach((d, i) => {
+    const x = padL + i * stepX;
+    if (i % 2 === 0 || i === upto) {
+      ctx.fillStyle = i === upto ? '#f8fafc' : '#94a3b8';
+      ctx.fillText(d.year_month, x - 24, padT + h + 22);
+    }
+  });
+  function plotSeries(key, color, width) {
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
+    for (let i = 0; i <= upto; i++) {
+      const x = padL + i * stepX, y = padT + h - ((data[i][key] - yMin) / (yMax - yMin)) * h;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    for (let i = 0; i <= upto; i++) {
+      const x = padL + i * stepX, y = padT + h - ((data[i][key] - yMin) / (yMax - yMin)) * h;
+      ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, i === upto ? 5.5 : 3, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  plotSeries('vcs_mean', '#38bdf8', 2.2);
+  plotSeries('nacelle_mean', '#f97316', 2.8);
+  plotSeries('ambient_mean', '#22c55e', 2.2);
+  const cur = data[upto];
+  ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 13px sans-serif';
+  ctx.fillText(`Period: ${cur.year_month} | Nacelle: ${cur.nacelle_mean}°C | Ambient: ${cur.ambient_mean}°C | ΔT: ${cur.delta_t_mean}°C | VCS: ${cur.vcs_mean}°C`, padL, 20);
+  frameLabel.textContent = `Month: ${cur.year_month} (${upto + 1}/${data.length})`;
+  scrubber.value = upto;
+}
+setInterval(() => { if (!playing) return; idx = (idx + 1) % data.length; draw(idx); }, 950);
+playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? 'Pause' : 'Play'; };
+resetBtn.onclick = () => { idx = 0; draw(idx); };
+scrubber.oninput = (e) => { playing = false; playBtn.textContent = 'Play'; idx = parseInt(e.target.value, 10); draw(idx); };
+draw(0);
+</script>
+</body>
+</html>

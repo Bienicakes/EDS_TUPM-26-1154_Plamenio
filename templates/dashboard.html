@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %}Research Dashboard | REN-04{% endblock %}
+{% block content %}
+<div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+  <div>
+    <span class="badge">Protected Research Dashboard • {{ results.topic_id if results else 'REN-04' }}</span>
+    <h2 style="margin:0.4rem 0 0.2rem;">{{ results.project_title if results else 'Nacelle Thermal Regulation Analysis' }}</h2>
+    <p style="margin:0; color:var(--muted); font-size:0.9rem;">
+      Researcher: <strong>Bien Charles Plamenio</strong> (TUPM-26-1154) • Signed in as: {{ current_user.display_name }}
+    </p>
+  </div>
+  <form action="{{ url_for('run_analysis') }}" method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-accent">Run / Refresh Pipeline</button>
+  </form>
+</div>
+
+{% if results %}
+<div class="grid-4">
+  <div class="card">
+    <div style="color:var(--muted); font-size:0.82rem;">Raw SCADA Rows</div>
+    <div style="font-size:1.5rem; font-weight:700;">{{ "{:,}".format(results.standardization_audit.raw_rows) }}</div>
+  </div>
+  <div class="card">
+    <div style="color:var(--muted); font-size:0.82rem;">Cleaned Subset Rows</div>
+    <div style="font-size:1.5rem; font-weight:700; color:var(--accent);">{{ "{:,}".format(results.cleaning_audit.final_cleaned_rows) }}</div>
+  </div>
+  <div class="card">
+    <div style="color:var(--muted); font-size:0.82rem;">Mean Nacelle Temp / ΔT</div>
+    <div style="font-size:1.5rem; font-weight:700; color:var(--accent-2);">
+      {{ results.analytics.descriptive.sensor_43_avg.mean }} °C / +{{ results.analytics.descriptive.delta_t.mean }} °C
+    </div>
+  </div>
+  <div class="card">
+    <div style="color:var(--muted); font-size:0.82rem;">Pipeline Execution Time</div>
+    <div style="font-size:1.5rem; font-weight:700; color:var(--success);">{{ results.processing_time_sec }} s</div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>1. Dataset Subset, Filter &amp; Data Cleaning Audit</h3>
+  <p><strong>Dataset Source:</strong> {{ results.dataset_source }}</p>
+  <p><strong>Approved Unique Filter:</strong> {{ results.filter_audit.filter_description }}</p>
+  <ul>
+    <li><strong>Time Window:</strong> {{ results.cleaning_audit.time_start }} to {{ results.cleaning_audit.time_end }}</li>
+    <li><strong>Excluded by Filter:</strong> {{ "{:,}".format(results.filter_audit.excluded_by_filter) }} rows (non-normal status 3/4 or prediction holdout)</li>
+    <li><strong>Missing Values Dropped:</strong> {{ results.cleaning_audit.missing_rows_dropped }} • <strong>Duplicates Removed:</strong> {{ results.cleaning_audit.duplicate_timestamps_removed }} • <strong>Invalid Readings Removed:</strong> {{ results.cleaning_audit.invalid_physical_readings_removed }}</li>
+  </ul>
+
+  <h4>Cleaned Dataset Preview (First 12 Rows)</h4>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          {% for col in results.preview_columns %}<th>{{ col }}</th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in results.preview_rows %}
+        <tr>
+          {% for col in results.preview_columns %}<td>{{ row[col] }}</td>{% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h3>2. Descriptive Statistics, Distribution &amp; Outlier Audit</h3>
+  <p style="color:var(--muted); font-size:0.88rem;">
+    {{ results.analytics.variance_convention }} {{ results.analytics.skewness_convention }} {{ results.analytics.outlier_rule }}
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Variable (Unit)</th>
+          <th>Count</th>
+          <th>Mean</th>
+          <th>Median</th>
+          <th>Sample SD</th>
+          <th>Sample Var</th>
+          <th>IQR</th>
+          <th>Skewness</th>
+          <th>1.5×IQR Outliers</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for key, item in results.analytics.descriptive.items() %}
+        <tr>
+          <td><strong>{{ item.label }}</strong> ({{ item.unit }})</td>
+          <td>{{ "{:,}".format(item.count) }}</td>
+          <td>{{ item.mean }}</td>
+          <td>{{ item.median }}</td>
+          <td>{{ item.std_sample }}</td>
+          <td>{{ item.var_sample }}</td>
+          <td>{{ item.iqr }}</td>
+          <td>{{ item.skewness }}</td>
+          <td>{{ item.iqr_outlier_count }} ({{ item.iqr_outlier_pct }}%)</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>3. Correlation Analysis</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Variable Pair</th>
+            <th>Pearson <em>r</em> (<em>p</em>)</th>
+            <th>Spearman <em>ρ</em> (<em>p</em>)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in results.analytics.correlations %}
+          <tr>
+            <td>{{ c.pair }}</td>
+            <td><strong>{{ c.pearson_r }}</strong> ({{ c.pearson_p }})</td>
+            <td><strong>{{ c.spearman_rho }}</strong> ({{ c.spearman_p }})</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>4. Load Regime Group Comparison</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Metric (Unit)</th>
+            <th>High Load (n=11,684)<br>Mean ± SD | Med</th>
+            <th>Low Load (n=35,568)<br>Mean ± SD | Med</th>
+            <th>Mann-Whitney <em>U</em> (<em>p</em>)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for key, g in results.analytics.group_comparisons.items() %}
+          <tr>
+            <td><strong>{{ g.label }}</strong> ({{ g.unit }})</td>
+            <td>{{ g.high_load.mean }} ± {{ g.high_load.std }} | {{ g.high_load.median }}</td>
+            <td>{{ g.low_load.mean }} ± {{ g.low_load.std }} | {{ g.low_load.median }}</td>
+            <td>{{ "{:,.0f}".format(g.mann_whitney_u) }} ({{ g.p_value }})</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>5. Static Research Visualizations (3 Protected Figures)</h3>
+  {% for chart in results.static_charts %}
+    <div style="margin-bottom:1.75rem;">
+      <h4>{{ chart.title }}</h4>
+      <p style="color:var(--muted); margin:0.2rem 0;"><strong>Research Question:</strong> {{ chart.question }}</p>
+      <img class="chart-img" src="{{ url_for('serve_protected_output', kind='static', filename=chart.filename) }}" alt="{{ chart.title }}">
+      <p style="margin-top:0.5rem;"><strong>Engineering Finding:</strong> {{ chart.interpretation }}</p>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <h3>6. Playable Data Animations (2 Interactive Controls)</h3>
+  {% for anim in results.animations %}
+    <div style="margin-bottom:1.75rem;">
+      <h4>{{ anim.title }}</h4>
+      <p style="color:var(--muted); margin:0.2rem 0;"><strong>Frame Variable:</strong> {{ anim.frame_variable }}</p>
+      <iframe class="anim-frame" src="{{ url_for('serve_protected_output', kind='animations', filename=anim.filename) }}" title="{{ anim.title }}"></iframe>
+      <p style="margin-top:0.5rem;"><strong>Engineering Finding:</strong> {{ anim.interpretation }}</p>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,23 @@
+﻿{% extends "base.html" %}
+{% block title %}Home | REN-04 Nacelle Thermal Regulation{% endblock %}
+{% block content %}
+<div class="card">
+  <span class="badge">Topic ID: REN-04 • Pillar 4: Renewable Energy Systems</span>
+  <h1>Nacelle Thermal Regulation Analysis in Utility-Scale Wind Turbine SCADA Telemetry</h1>
+  <p style="color: var(--muted);">
+    <strong>Researcher:</strong> Bien Charles Plamenio (TUPM-26-1154, BSECE-1C) • Technological University of the Philippines – Manila
+  </p>
+  <p>
+    <strong>Engineering Problem:</strong> Inside a wind turbine nacelle, gearbox, generator stator, and inverter components generate heat. Comparing nacelle thermal rise (<code>ΔT = T_nacelle − T_ambient</code>) across load regimes helps separate internal heat generation from ambient temperature shifts.
+  </p>
+  <div style="margin-top: 1rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+    {% if current_user.is_authenticated %}
+      <a class="btn" href="{{ url_for('dashboard') }}">Open Protected Research Dashboard</a>
+    {% else %}
+      <a class="btn" href="{{ url_for('login') }}">Sign In</a>
+      <a class="btn btn-accent" href="{{ url_for('register') }}">Sign Up</a>
+    {% endif %}
+    <a class="btn" style="background:#334155;" href="{{ url_for('methodology') }}">Methodology</a>
+  </div>
+</div>
+{% endblock %}
